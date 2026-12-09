@@ -130,8 +130,21 @@ body {
 .bar-legend { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint); font-family: "Noto Sans Mono", monospace; margin-top: 0.4rem; }
 /* 热力网格 */
 .subsidy-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 1.2rem; }
-.subsidy-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Sans Mono", monospace; transition: transform 0.2s ease; position: relative; border-radius: 2px; cursor:pointer;}
-.subsidy-cell:hover { transform: scale(1.08); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.subsidy-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Noto Sans Mono", monospace;
+  transition: transform 0.2s ease;
+  position: relative;
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto !important;
+  z-index: 2;
+}
+.subsidy-cell:hover { transform: scale(1.08); z-index: 3; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
 .subsidy-cell .prov { font-size: 0.65rem; font-family: "Noto Serif SC", serif; opacity: 0.9; line-height: 1.1; }
 .subsidy-cell .amt { font-size: 0.6rem; margin-top: 2px; font-weight: 700; }
 .scale { display: flex; align-items: center; gap: 0.8rem; font-family: "Noto Sans Mono", monospace; font-size: 0.75rem; color: var(--muted); }
@@ -144,12 +157,13 @@ body {
   padding:0.8rem 1rem;
   box-shadow:0 6px 18px rgba(0,0,0,0.12);
   border-radius:4px;
-  z-index:999;
+  z-index:9999;
   pointer-events:none;
   opacity:0;
   transition:opacity 0.2s ease;
   font-family:"Noto Serif SC",serif;
   font-size:0.9rem;
+  max-width:220px;
 }
 /* 条形图 */
 .burial-chart { display: flex; flex-direction: column; gap: 8px; }
@@ -238,7 +252,7 @@ body {
   position:fixed;
   inset:0;
   background:rgba(0,0,0,0.45);
-  z-index:999;
+  z-index:9999;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -511,12 +525,20 @@ function lerpColor(t) {
   return `rgb(${r},${g},${b})`;
 }
 
-// tooltip
 const tooltip = document.getElementById("grid-tooltip");
-function showTooltip(x,y,html){
+function showTooltipByCell(cell, html){
+  const rect = cell.getBoundingClientRect();
   tooltip.innerHTML=html;
-  tooltip.style.left=(x+12)+"px";
-  tooltip.style.top=(y+12)+"px";
+  let tipX = rect.right + 8;
+  let tipY = rect.top + 8;
+  if(tipX + 220 > window.innerWidth){
+    tipX = rect.left - 8 - 220;
+  }
+  if(tipY + 120 > window.innerHeight){
+    tipY = rect.top - 8 - 120;
+  }
+  tooltip.style.left = tipX + "px";
+  tooltip.style.top = tipY + "px";
   tooltip.style.opacity="1";
 }
 function hideTooltip(){
@@ -534,16 +556,18 @@ if (subsidyGrid) {
     cell.innerHTML = `<span class="prov">${p.name}</span><span class="amt">${(p.value / 1000).toFixed(1)}k</span>`;
     cell.dataset.prov=p.name;
     cell.dataset.val=p.value;
-    cell.title = `${p.name}：约 ¥${p.value.toLocaleString("zh-CN")}`;
-    cell.addEventListener("click",(e)=>{
-      showTooltip(e.pageX,e.pageY,`<div><strong>${p.name}</strong><br>丧葬补助金：¥${p.value.toLocaleString("zh-CN")}</div>`);
-    });
     subsidyGrid.appendChild(cell);
   });
+  // 事件委托，稳定！
+  subsidyGrid.addEventListener("click", (e)=>{
+    const cell = e.target.closest(".subsidy-cell");
+    if(cell){
+      showTooltipByCell(cell,`<div><strong>${cell.dataset.prov}</strong><br>丧葬补助金：¥${Number(cell.dataset.val).toLocaleString("zh-CN")}</div>`);
+      return;
+    }
+    hideTooltip();
+  })
 }
-document.body.addEventListener("click",(e)=>{
-  if(!e.target.classList.contains("subsidy-cell")) hideTooltip();
-});
 
 const burialChart = document.getElementById("burial-chart");
 if (burialChart) {
@@ -599,7 +623,6 @@ tabs.forEach((tab) => {
     renderReceipt(tab.dataset.city);
   });
 });
-// 页面加载默认选中上海
 window.addEventListener("load",()=>{
   const shTab = document.querySelector('.city-tab[data-city="shanghai"]');
   if(shTab){
@@ -618,15 +641,16 @@ if (dotsWrap) {
     dotsWrap.appendChild(dot);
   }
 }
-//生态安葬弹窗
 const ecoModal=document.getElementById("eco-modal");
-document.getElementById("eco-help").addEventListener("click",()=>ecoModal.classList.add("open"));
+document.getElementById("eco-help").addEventListener("click",(e)=>{
+  e.stopPropagation();
+  ecoModal.classList.add("open");
+});
 document.querySelector(".eco-close").addEventListener("click",()=>ecoModal.classList.remove("open"));
 ecoModal.addEventListener("click",(e)=>{
   if(e.target===ecoModal) ecoModal.classList.remove("open");
 });
 
-//CSV下载
 function downloadCSV(csvText,filename){
   const blob=new Blob([csvText],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");
@@ -647,23 +671,16 @@ document.getElementById("dl-cities").addEventListener("click",()=>{
   downloadCSV(csv,"城市公墓参考价格.csv");
 });
 
-// ====== 滚动切换逻辑 ======
 const steps = document.querySelectorAll(".step");
-// 初始隐藏所有
 document.querySelectorAll(".viz").forEach((v) => {
   v.classList.remove("active");
 });
-// 调整了 threshold 和 rootMargin，滑动体验更顺滑
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
       const step = entry.target.dataset.step;
-
-      // 文字高亮
       steps.forEach((s) => s.classList.remove("is-visible"));
       entry.target.classList.add("is-visible");
-
-      // 图表切换
       document.querySelectorAll(".viz").forEach((v) => {
         v.classList.remove("active");
       });
@@ -673,7 +690,6 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.25, rootMargin: "0px 0px -35% 0px" });
 steps.forEach((step) => observer.observe(step));
-// 默认激活第一屏
 const firstViz = document.querySelector('.viz[data-viz="1"]');
 const firstStep = document.querySelector('.step[data-step="1"]');
 if (firstViz) firstViz.classList.add("active");
