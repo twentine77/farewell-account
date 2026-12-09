@@ -1,0 +1,167 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  background: #faf9f7;
+  color: #1a1a1a;
+}
+
+#vis-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+}
+
+#scrolly {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  background: #faf9f7;
+  color: #1a1a1a;
+}
+
+#vis-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+}
+
+#scrolly {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+}
+
+.step {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  font-size: 1.4rem;
+  line-height: 1.8;
+}
+
+.step p {
+  max-width: 600px;
+}
+
+/* ====== 计算器样式 ====== */
+#calculator {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 2.5rem;
+  max-width: 520px;
+  width: 90%;
+  font-family: "Noto Sans Mono", "Courier New", monospace;
+}
+
+.calc-label {
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+#city-select {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  margin-bottom: 1.5rem;
+}
+
+.calc-result {
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: #1a1a1a;
+  min-height: 3em;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  background: #faf9f7;
+  color: #1a1a1a;
+}
+
+#vis-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+}
+
+#scrolly {
+  position: relative;
+  z-index: 1;
+  margin-top: -100vh;
+}
+
+.step {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  font-size: 1.4rem;
+  line-height: 1.8;
+}
+
+.step p {
+  max-width: 600px;
+}
+
+/* ====== 计算器样式 ====== */
+#calculator {
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 2.5rem;
+  max-width: 520px;
+  width: 90%;
+  font-family: "Noto Sans Mono", "Courier New", monospace;
+}
+
+.calc-label {
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+#city-select {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  margin-bottom: 1.5rem;
+}
+
+.calc-result {
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: #1a1a1a;
+  min-height: 3em;
+}
+#scrolly {
+  pointer-events: none;
+}
