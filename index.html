@@ -347,6 +347,63 @@ body {
     max-width:95%;
   }
 }
+
+/* ====== 新增 A：省份补助金排行条形图 ====== */
+.step{ flex-direction: column; align-items: flex-start; justify-content: center; }
+.rank-wrap{ width:min(600px,92%); }
+.rank-kicker{ font-family:"Noto Sans Mono",monospace; font-size:0.7rem; letter-spacing:0.12em; color:var(--faint); text-align:center; margin-bottom:0.9rem; line-height:1.8; }
+.rank-list{ max-height:74vh; overflow-y:auto; padding-right:4px; }
+.rank-list.focusing .rank-row:not(.sel) .r-fill{ opacity:0.3; }
+.rank-list.focusing .rank-row:not(.sel) .r-name{ opacity:0.5; }
+.rank-list.focusing .rank-row:not(.sel) .r-val{ opacity:0.45; }
+.rank-note{ min-height:1.5rem; margin-bottom:0.4rem; text-align:center; font-family:"Noto Sans Mono",monospace; font-size:0.74rem; letter-spacing:0.04em; color:var(--accent); line-height:1.6; }
+.rank-row{ display:grid; grid-template-columns:2.7rem 1fr 3.4rem; align-items:center; gap:0.6rem; padding:2px 0; }
+.rank-row .r-name{ text-align:right; font-size:0.75rem; color:var(--muted); transition:color 0.2s ease; }
+.rank-row .r-track{ height:11px; background:#ede8dd; border-radius:1px; overflow:hidden; }
+.rank-row .r-fill{ height:100%; width:0; transition:width 1.2s cubic-bezier(.22,1,.36,1); }
+.rank-row .r-val{ font-family:"Noto Sans Mono",monospace; font-size:0.7rem; color:var(--accent); }
+.rank-row{ cursor:pointer; }
+.rank-row:hover .r-name{ color:var(--accent); font-weight:700; }
+.rank-row.sel .r-name{ color:var(--ink); font-weight:700; }
+.rank-row.sel{ background:#f7f0e6; }
+.rank-row.sel .r-track{ background:#e6ddcf; }
+.rank-row.sel .r-val{ color:var(--ink); font-weight:700; }
+.prov-row.sel{ box-shadow:inset 3px 0 0 var(--accent); background:#f7f0e6; }
+.prov-row.sel .p-name{ font-weight:700; }
+
+/* ====== 新增 B：省份对照列表 ====== */
+.prov-table{ width:min(600px,94%); max-height:80vh; display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:3px; box-shadow:0 10px 40px rgba(0,0,0,0.05); }
+.prov-head{ padding:1.1rem 1.2rem 0.5rem; }
+.prov-head h3{ font-size:1rem; font-weight:600; margin-bottom:0.35rem; }
+.prov-head p{ font-size:0.72rem; color:var(--muted); font-family:"Noto Sans Mono",monospace; letter-spacing:0.04em; line-height:1.7; }
+.prov-filter{ margin-top:0.7rem; padding:0.3rem 0.7rem; border:1px solid var(--line); background:#faf9f6; color:var(--muted); font-family:"Noto Serif SC",serif; font-size:0.72rem; border-radius:2px; cursor:pointer; transition:0.2s; }
+.prov-filter:hover{ border-color:var(--accent); color:var(--accent); }
+.prov-filter.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.pt-cols{ display:grid; grid-template-columns:1fr 4rem 4.4rem 4.2rem; gap:0.4rem; padding:0.45rem 1.2rem; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:0.7rem; color:var(--faint); font-family:"Noto Sans Mono",monospace; cursor:pointer; user-select:none; }
+.pt-cols span{ text-align:right; }
+.pt-cols span:first-child{ text-align:left; }
+.pt-cols span.sorted{ color:var(--accent); font-weight:700; }
+.prov-scroll{ overflow-y:auto; flex:1; }
+.prov-row{ display:grid; grid-template-columns:1fr 4rem 4.4rem 4.2rem; gap:0.4rem; padding:0.5rem 1.2rem; font-size:0.78rem; border-bottom:1px dashed #eee8dd; cursor:pointer; transition:background 0.18s ease; }
+.prov-row:hover{ background:#faf6ee; }
+.prov-row.open{ background:#f7f0e6; }
+.prov-row span{ text-align:right; font-family:"Noto Sans Mono",monospace; }
+.prov-row .p-name{ text-align:left; font-family:"Noto Serif SC",serif; }
+.prov-row .p-gap{ color:var(--accent); }
+.prov-row .p-na{ color:var(--faint); }
+.prov-detail{ display:none; padding:0.5rem 1.2rem 0.7rem 1.2rem; background:#f7f0e6; border-bottom:1px dashed #eee8dd; }
+.prov-detail.open{ display:block; }
+.prov-detail div{ display:flex; justify-content:space-between; font-family:"Noto Sans Mono",monospace; font-size:0.72rem; color:var(--muted); padding:0.15rem 0; }
+.prov-detail div span:first-child{ font-family:"Noto Serif SC",serif; }
+
+@media (max-width: 900px) {
+  .step{ opacity:0; }
+  .step.is-visible{ opacity:1; }
+  .rank-list{ max-height:38vh; }
+  .rank-row{ grid-template-columns:2.4rem 1fr 3rem; }
+  .prov-table{ max-height:36vh; }
+  .pt-cols, .prov-row{ grid-template-columns:1fr 3.4rem 3.8rem 3.6rem; font-size:0.7rem; }
+}
 </style>
 </head>
 <body>
@@ -407,12 +464,19 @@ body {
     </div>
   </div>
   <div class="viz" data-viz="4">
+    <div class="rank-wrap">
+      <p class="rank-kicker">31个省级行政区 · 丧葬补助金 · 上年度城镇居民月人均可支配收入 × 2<br><small>从高到低排列，条形长度即金额 · 点击省份，可与后一屏的对照表联动标记</small></p>
+      <p class="rank-note" id="rank-note"></p>
+      <div id="rank-list" class="rank-list"></div>
+    </div>
+  </div>
+  <div class="viz" data-viz="5">
     <div class="panel panel-wide">
       <p class="kicker">经营性公墓起售价 · 单位：万元 · 市场参考价，非政府定价<br><small>国内还有公益性公墓、生态安葬，并非必须购买经营性公墓</small></p>
       <div id="burial-chart" class="burial-chart"></div>
     </div>
   </div>
-  <div class="viz" data-viz="5">
+  <div class="viz" data-viz="6">
     <div id="calculator">
       <p class="calc-label">选择一座城市，翻开一张告别账单</p>
       <div class="city-grid" id="city-grid"></div>
@@ -425,7 +489,23 @@ body {
       </div>
     </div>
   </div>
-  <div class="viz" data-viz="6">
+  <div class="viz" data-viz="7">
+    <div class="prov-table">
+      <div class="prov-head">
+        <h3>一张省份对照表</h3>
+        <p>补助金 / 公墓最低起售价 / 缺口 · 点表头排序，点一行展开明细，并同步标记上一屏的条形</p>
+        <button class="prov-filter" id="prov-filter">只看有城市样本的省份</button>
+      </div>
+      <div class="pt-cols" id="pt-cols">
+        <span data-key="name">省份</span>
+        <span data-key="subsidy">补助金</span>
+        <span data-key="tomb">公墓起售价</span>
+        <span data-key="gap">缺口</span>
+      </div>
+      <div class="prov-scroll" id="prov-scroll"></div>
+    </div>
+  </div>
+  <div class="viz" data-viz="8">
     <div class="panel">
       <p class="kicker">节地生态安葬 · 全国选择比例 · 数据来源：民政部</p>
       <div class="dots-wrap"><div id="dots" class="dots"></div></div>
@@ -440,22 +520,30 @@ body {
 <section id="scrolly">
   <article>
     <div class="step" data-step="1">
-      <p>2020年冬天，大鹏回东北老家拍姥姥过年。姥姥走了。镜头没停。葬礼上，一家人吵的不是怎么告别，是往后谁管三舅。</p>
-      <p class="source-line">素材参考自《吉祥如意》（2021）</p>
+      <p>葬礼上要签字的地方，比你想象的多。火化、礼堂、寿衣、骨灰盒、墓位，一项一张小票，递过来的时候没人好意思问价。等一切都结束，那些小票被收进一个信封，变成一张谁也不愿再算第二遍的账单。</p>
+      <p class="source-line">本页数据：2026 全国殡葬价格晒单 · 各省统计公报 · 民政部公开统计</p>
     </div>
     <div class="step" data-step="2">
-      <p>那场争吵里没有出现一个数字。但数字一直在场。2026年，全国2543家殡仪馆、17676家公墓第一次把价格全部晒在了网上。</p>
+      <p>那场告别里没有人提起数字。但数字一直在场。2026年，全国2543家殡仪馆、17676家公墓第一次把价格全部晒在了网上。</p>
     </div>
     <div class="step" data-step="3">
       <p>晒单之外，还有一张几乎没人算过的账：一个人离开后，社保会发一笔丧葬补助金。它的全国统一公式是——上年度城镇居民月人均可支配收入的两倍。但各省之间的差距，比你想象的大。</p>
     </div>
     <div class="step" data-step="4">
-      <p>补助金撞上墓地价格，就显得很轻。在北京、上海，一块经营性公墓的起售价，是当地丧葬补助金的五到六倍。</p>
+      <p>把31个省份排成一条线，落差就显出来了。最高的上海是16,140元，最低的甘肃只有6,400元。同样一个人离开，同样一个公式，两个数字之间隔着2.5倍。</p>
+      <p class="source-line">差的不是谁更悲伤，是一个人生前在哪座城市缴社保</p>
     </div>
     <div class="step" data-step="5">
-      <p>把治丧费用、墓地价格、补助金抵扣放在一起，才是这个家庭真正要面对的那张账单。选一座城市，看看它有多重。</p>
+      <p>补助金撞上墓地价格，就显得很轻。在北京、上海，一块经营性公墓的起售价，是当地丧葬补助金的五到六倍。</p>
     </div>
     <div class="step" data-step="6">
+      <p>把治丧费用、墓地价格、补助金抵扣放在一起，才是这个家庭真正要面对的那张账单。选一座城市，看看它有多重。</p>
+    </div>
+    <div class="step" data-step="7">
+      <p>补助金是一条线，墓地价格是另一条线。把两张表叠在一起，缺口才真正出现：有些省份，一整年的补助金还买不下半块墓位。点一下表头，换个角度看看。</p>
+      <p class="source-line">缺口 = 公墓最低起售价 − 丧葬补助金，仅收录样本城市</p>
+    </div>
+    <div class="step" data-step="8">
       <p>还有另一条路。节地生态安葬便宜得多——树葬几千元，海葬部分城市免费。但全国只有4%的人选了它。不是不知道更便宜，是有些告别，我们还没学会用更轻的方式完成。</p>
     </div>
     <div class="footnote-wrap">
@@ -465,7 +553,8 @@ body {
         <p>2. 各省丧葬补助金：依据国家统一公式「上年度城镇居民月人均可支配收入 ×2」，基于各省2025统计公报测算，为估算值，实际发放以社保部门核算为准；</p>
         <p>3. 经营性公墓起售价：市场调研参考价，非政府定价。国内同时存在公益性公墓、节地生态安葬等低价/免费安葬渠道，并非所有人都需要购买经营性公墓；</p>
         <p>4. 生态安葬占比：民政部公开全国统计数据；</p>
-        <p>5. 账单计算器内治丧费用为综合市场参考估值，仅用于新闻演示，不等于真实家庭开销。</p>
+        <p>5. 账单计算器内治丧费用为综合市场参考估值，仅用于新闻演示，不等于真实家庭开销；</p>
+        <p>6. 省份排行与对照表：补助金取各省测算值，公墓起售价取本页样本城市中的最低值，缺口为两者相减，负值表示补助金高于该起售价，均只作对照示意。</p>
       </div>
     </div>
   </article>
@@ -699,6 +788,164 @@ const firstViz = document.querySelector('.viz[data-viz="1"]');
 const firstStep = document.querySelector('.step[data-step="1"]');
 if (firstViz) firstViz.classList.add("active");
 if (firstStep) firstStep.classList.add("is-visible");
+
+/* ================= 新增 A：31省补助金排行条形图 ================= */
+const rankList = document.getElementById("rank-list");
+const rankSorted = [...provinces].sort((a, b) => b.value - a.value);
+const maxProv = Math.max(...rankSorted.map((p) => p.value));
+if (rankList) {
+  rankSorted.forEach((p, i) => {
+    const t = (p.value - minV) / (maxV - minV);
+    const row = document.createElement("div");
+    row.className = "rank-row";
+    row.dataset.name = p.name;
+    row.innerHTML = `
+      <span class="r-name">${p.name}</span>
+      <div class="r-track"><div class="r-fill" data-w="${(p.value / maxProv * 100).toFixed(1)}" style="background:${lerpColor(t)}"></div></div>
+      <span class="r-val">¥${p.value.toLocaleString("zh-CN")}</span>
+    `;
+    row.addEventListener("click", () => selectProv(p.name));
+    rankList.appendChild(row);
+  });
+}
+
+/* 排行 ↔ 对照表 跨屏联动 */
+let selectedProv = null;
+const provAvg = provinces.reduce((a, p) => a + p.value, 0) / provinces.length;
+function applySelection() {
+  document.querySelectorAll("#rank-list .rank-row").forEach((r) => {
+    r.classList.toggle("sel", r.dataset.name === selectedProv);
+  });
+  document.querySelectorAll("#prov-scroll .prov-row").forEach((r) => {
+    r.classList.toggle("sel", r.dataset.name === selectedProv);
+  });
+  const rl = document.getElementById("rank-list");
+  const note = document.getElementById("rank-note");
+  if (rl) rl.classList.toggle("focusing", !!selectedProv);
+  if (note) {
+    if (!selectedProv) {
+      note.textContent = "";
+    } else {
+      const pv = provinces.find((p) => p.name === selectedProv);
+      const diff = pv.value - provAvg;
+      note.textContent = pv.name + " ¥" + pv.value.toLocaleString("zh-CN")
+        + " · 全国均值 ¥" + Math.round(provAvg).toLocaleString("zh-CN")
+        + " · " + (diff >= 0 ? "高 " : "低 ") + "¥" + Math.abs(Math.round(diff)).toLocaleString("zh-CN");
+    }
+  }
+}
+function selectProv(name) {
+  selectedProv = selectedProv === name ? null : name;
+  applySelection();
+}
+let rankPlayed = false;
+function playRank() {
+  const viz = document.querySelector('.viz[data-viz="4"]');
+  if (!viz || !viz.classList.contains("active") || rankPlayed) return;
+  rankPlayed = true;
+  document.querySelectorAll("#rank-list .r-fill").forEach((el, i) => {
+    setTimeout(() => { el.style.width = el.dataset.w + "%"; }, 60 + i * 26);
+  });
+}
+const vizWatcher = new MutationObserver(playRank);
+document.querySelectorAll(".viz").forEach((v) => {
+  vizWatcher.observe(v, { attributes: true, attributeFilter: ["class"] });
+});
+window.addEventListener("scroll", playRank, { passive: true });
+playRank();
+
+/* ================= 新增 B：省份对照列表 ================= */
+const cityProvince = {
+  "上海": "上海", "北京": "北京", "深圳": "广东", "广州": "广东",
+  "杭州": "浙江", "南京": "江苏", "苏州": "江苏", "成都": "四川",
+  "武汉": "湖北", "长沙": "湖南", "西安": "陕西", "郑州": "河南",
+  "沈阳": "辽宁", "昆明": "云南", "兰州": "甘肃"
+};
+const provScroll = document.getElementById("prov-scroll");
+const ptCols = document.getElementById("pt-cols");
+const provRowsData = provinces.map((p) => {
+  const cs = cities.filter((c) => cityProvince[c.name] === p.name);
+  const tomb = cs.length ? Math.min(...cs.map((c) => c.value)) : null;
+  return { name: p.name, subsidy: p.value, tomb: tomb, cities: cs, gap: tomb === null ? null : tomb - p.value };
+});
+let sortKey = "gap";
+let sortDir = -1;
+let onlyWithCity = false;
+function renderProvTable() {
+  if (!provScroll) return;
+  let arr = [...provRowsData];
+  if (onlyWithCity) arr = arr.filter((r) => r.tomb !== null);
+  arr.sort((a, b) => {
+    if (sortKey === "name") return a.name.localeCompare(b.name, "zh-CN") * sortDir;
+    const av = a[sortKey], bv = b[sortKey];
+    const an = av === null, bn = bv === null;
+    if (an !== bn) return an ? 1 : -1;
+    if (an && bn) return 0;
+    return (av - bv) * sortDir;
+  });
+  provScroll.innerHTML = arr.map((r) => `
+    <div class="prov-row" data-name="${r.name}">
+      <span class="p-name">${r.name}</span>
+      <span>${r.subsidy.toLocaleString("zh-CN")}</span>
+      <span class="${r.tomb === null ? "p-na" : ""}">${r.tomb === null ? "—" : (r.tomb / 10000).toFixed(1) + "万"}</span>
+      <span class="${r.gap === null ? "p-na" : "p-gap"}">${r.gap === null ? "—" : (r.gap < 0 ? "−" : "+") + Math.abs(r.gap).toLocaleString("zh-CN")}</span>
+    </div>
+    <div class="prov-detail" data-detail="${r.name}">
+      ${r.cities.length
+        ? r.cities.map((c) => `<div><span>${c.name} · 经营性公墓起售价</span><span>¥${c.value.toLocaleString("zh-CN")}</span></div>`).join("")
+        : `<div><span>本页未收录该省城市样本</span><span>—</span></div>`}
+    </div>
+  `).join("");
+  // 回显排序指示
+  ptCols.querySelectorAll("span").forEach((s) => {
+    s.classList.toggle("sorted", s.dataset.key === sortKey);
+    s.textContent = s.dataset.key === "name" ? "省份"
+      : s.dataset.key === "subsidy" ? "补助金"
+      : s.dataset.key === "tomb" ? "公墓起售价" : "缺口";
+    if (s.dataset.key === sortKey) s.textContent += sortDir === -1 ? " ↓" : " ↑";
+  });
+  applySelection();
+}
+if (provScroll) {
+  provScroll.addEventListener("click", (e) => {
+    const row = e.target.closest(".prov-row");
+    if (!row) return;
+    const detail = provScroll.querySelector(`.prov-detail[data-detail="${row.dataset.name}"]`);
+    const isOpen = row.classList.contains("open");
+    provScroll.querySelectorAll(".prov-row.open").forEach((r) => r.classList.remove("open"));
+    provScroll.querySelectorAll(".prov-detail.open").forEach((d) => d.classList.remove("open"));
+    if (!isOpen && detail) {
+      row.classList.add("open");
+      detail.classList.add("open");
+    }
+    selectProv(row.dataset.name);
+  });
+}
+if (ptCols) {
+  ptCols.addEventListener("click", (e) => {
+    const cell = e.target.closest("span[data-key]");
+    if (!cell) return;
+    const key = cell.dataset.key;
+    if (key === sortKey) {
+      sortDir = -sortDir;
+    } else {
+      sortKey = key;
+      sortDir = key === "name" ? 1 : -1;
+    }
+    renderProvTable();
+  });
+}
+const provFilter = document.getElementById("prov-filter");
+if (provFilter) {
+  provFilter.addEventListener("click", () => {
+    onlyWithCity = !onlyWithCity;
+    provFilter.classList.toggle("on", onlyWithCity);
+    provFilter.textContent = onlyWithCity ? "查看全部 31 个省份" : "只看有城市样本的省份";
+    renderProvTable();
+  });
+}
+renderProvTable();
+applySelection();
 </script>
 </body>
 </html>
