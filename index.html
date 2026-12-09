@@ -1,47 +1,507 @@
 <!DOCTYPE html>
 <html lang="zh">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>告别账单</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张告别账单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #f4f1ea;
+  --ink: #1c1c1c;
+  --muted: #6b665f;
+  --faint: #a8a29a;
+  --line: #d6d0c4;
+  --accent: #8b3a3a;
+  --green: #3a7a4a;
+}
+
+body {
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ====== 左侧：固定的图表区域 ====== */
+#vis-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 55vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  background: radial-gradient(circle at center, #fbf9f4 0%, var(--paper) 100%);
+  border-right: 1px dashed var(--line);
+}
+
+.viz {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+  opacity: 0; 
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  pointer-events: none;
+}
+
+.viz.active { 
+  opacity: 1; 
+  visibility: visible; 
+  pointer-events: auto; 
+}
+
+/* ====== 右侧：滚动的文字区域 ====== */
+#scrolly {
+  position: relative;
+  margin-left: 55vw;
+  width: 45vw;
+  z-index: 2;
+  padding-bottom: 20vh;
+}
+
+.step {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 4vw 0 3vw;
+  opacity: 0.1;
+  transition: opacity 0.5s ease;
+}
+
+.step.is-visible { 
+  opacity: 1; 
+}
+
+.step p {
+  max-width: 460px;
+  background: #fbf9f4;
+  padding: 2.5rem;
+  border-left: 4px solid var(--accent);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+  font-size: 1.3rem;
+  line-height: 2;
+  letter-spacing: 0.02em;
+}
+
+.source-line { 
+  font-size: 0.85rem !important; 
+  color: var(--muted); 
+  margin-top: 1.5rem !important; 
+  letter-spacing: 0.08em; 
+  border-left: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* ====== 内部组件样式 ====== */
+.panel {
+  width: min(560px, 90%);
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 2.4rem 2.6rem;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.panel-wide { width: min(660px, 95%); }
+
+.kicker { 
+  font-family: "Noto Sans Mono", monospace; 
+  font-size: 0.74rem; 
+  letter-spacing: 0.14em; 
+  color: var(--faint); 
+  margin-bottom: 1.6rem; 
+  line-height: 1.6; 
+}
+
+.title-block { text-align: center; background: transparent; border: none; box-shadow: none; }
+.title-block h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 900; letter-spacing: 0.04em; line-height: 1.2; margin: 0.6rem 0; color: var(--ink); }
+.title-block .subtitle { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.12em; }
+.title-block .kicker { margin-bottom: 0.8rem; }
+
+/* 对比图 */
+.compare-group { display: flex; flex-direction: column; gap: 2.2rem; }
+.compare-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; }
+.compare-label { font-size: 1rem; font-weight: 600; }
+.compare-delta { font-family: "Noto Sans Mono", monospace; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.bar-track { height: 14px; margin: 4px 0; position: relative; background: #ede8dd; border-radius: 2px; overflow: hidden; }
+.bar-before, .bar-after { position: absolute; top: 0; bottom: 0; left: 0; transition: width 1s ease; }
+.bar-before { background: #c8c2b6; }
+.bar-after { background: var(--accent); }
+.bar-legend { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint); font-family: "Noto Sans Mono", monospace; margin-top: 0.4rem; }
+
+/* 热力网格 */
+.subsidy-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 1.2rem; }
+.subsidy-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Sans Mono", monospace; transition: transform 0.2s ease; position: relative; border-radius: 2px;}
+.subsidy-cell:hover { transform: scale(1.08); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.subsidy-cell .prov { font-size: 0.65rem; font-family: "Noto Serif SC", serif; opacity: 0.9; line-height: 1.1; }
+.subsidy-cell .amt { font-size: 0.6rem; margin-top: 2px; font-weight: 700; }
+.scale { display: flex; align-items: center; gap: 0.8rem; font-family: "Noto Sans Mono", monospace; font-size: 0.75rem; color: var(--muted); }
+.scale-bar { flex: 1; height: 6px; background: linear-gradient(to right, #ede8dd, #8b3a3a); border-radius: 3px; }
+
+/* 条形图 */
+.burial-chart { display: flex; flex-direction: column; gap: 8px; }
+.burial-row { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; align-items: center; gap: 0.8rem; font-size: 0.85rem; }
+.burial-row .b-city { color: var(--muted); text-align: right; font-weight: 600; }
+.burial-row .b-track { height: 18px; background: #ede8dd; position: relative; border-radius: 2px; overflow: hidden; }
+.burial-row .b-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(to right, #b85c5c, #8b3a3a); transition: width 0.8s ease; }
+.burial-row .b-value { font-family: "Noto Sans Mono", monospace; font-size: 0.8rem; text-align: left; font-weight: 700; color: var(--accent); }
+
+/* 计算器 */
+#calculator { width: min(560px, 95%); background: #fff; border: 1px solid var(--line); padding: 2rem 2.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.04); max-height: 85vh; overflow-y: auto; border-radius: 4px;}
+.calc-label { font-family: "Noto Sans Mono", monospace; font-size: 0.78rem; letter-spacing: 0.16em; color: var(--faint); margin-bottom: 1.2rem; text-align: center; }
+.city-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 1.4rem; }
+.city-tab { padding: 0.6rem 0.2rem; font-family: "Noto Serif SC", serif; font-size: 0.78rem; color: var(--muted); background: #faf9f6; border: 1px solid var(--line); cursor: pointer; transition: all 0.2s ease; border-radius: 2px;}
+.city-tab:hover { border-color: var(--accent); color: var(--accent); }
+.city-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.receipt { border-top: 1px dashed var(--line); padding-top: 1.2rem; min-height: 220px; font-family: "Noto Sans Mono", monospace; }
+.receipt-placeholder { color: var(--faint); font-size: 0.85rem; font-style: italic; text-align: center; padding-top: 3rem; font-family: "Noto Serif SC", serif; }
+.receipt-line { display: flex; justify-content: space-between; padding: 0.4rem 0; font-size: 0.85rem; opacity: 0; transform: translateY(5px); animation: lineIn 0.4s ease forwards; }
+.receipt-line .label { color: var(--muted); font-family: "Noto Serif SC", serif; font-size: 0.82rem; }
+.receipt-line .amount { font-family: "Noto Sans Mono", monospace; font-weight: 600;}
+.receipt-line.subtotal { border-top: 1px solid var(--line); margin-top: 0.3rem; padding-top: 0.6rem; }
+.receipt-line.deduction .amount { color: var(--green); }
+.receipt-line.final { border-top: 2px solid var(--ink); margin-top: 0.4rem; padding-top: 0.7rem; }
+.receipt-line.final .label { font-weight: 600; color: var(--ink); }
+.receipt-line.final .amount { font-size: 1.2rem; font-weight: 700; color: var(--ink);}
+.receipt-months { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--line); text-align: center; opacity: 0; animation: lineIn 0.5s ease 1s forwards; }
+.receipt-months .prefix { display: block; font-size: 0.8rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+.receipt-months .big { font-family: "Noto Sans Mono", monospace; font-size: 2.8rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.receipt-months .unit { font-size: 1rem; margin-left: 0.2rem; }
+.receipt-months .suffix { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.7; }
+@keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
+
+/* 点阵图 */
+.dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px; margin-bottom: 1.2rem; }
+.dot { aspect-ratio: 1; border-radius: 50%; background: #d6d0c4; transition: background 0.4s ease; }
+.dot.eco { background: var(--accent); }
+.dots-legend { display: flex; gap: 1.6rem; justify-content: center; font-size: 0.8rem; color: var(--muted); }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.legend-gray { background: #d6d0c4; }
+.legend-red { background: var(--accent); }
+
+/* ====== 移动端适配（上下排版） ====== */
+@media (max-width: 900px) {
+  #vis-container {
+    width: 100vw;
+    height: 50vh;
+    position: sticky;
+    top: 0;
+    border-right: none;
+    border-bottom: 1px dashed var(--line);
+  }
+  #scrolly {
+    margin-left: 0;
+    width: 100vw;
+    padding-bottom: 10vh;
+  }
+  .step {
+    min-height: 50vh;
+    padding: 2rem 1rem;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .step p {
+    font-size: 1.05rem;
+    padding: 1.5rem;
+    border-left: 3px solid var(--accent);
+    max-width: 95%;
+  }
+  .subsidy-grid { grid-template-columns: repeat(4, 1fr); }
+  .city-grid { grid-template-columns: repeat(4, 1fr); }
+  .dots { grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  .receipt-months .big { font-size: 2.2rem; }
+  .burial-row { grid-template-columns: 2.8rem 1fr 3rem; }
+}
+</style>
 </head>
 <body>
 
-  <div id="vis-container">
-    <div id="calculator">
-      <p class="calc-label">选择你所在的城市：</p >
-      <select id="city-select">
-        <option value="">— 请选择 —</option>
-        <option value="shanghai">上海</option>
-        <option value="chengdu">成都</option>
-        <option value="sancity">一个三线城市</option>
-      </select>
-      <p id="result" class="calc-result">选择一个城市，看看一场告别在你的账本上有多重。</p >
+<div id="vis-container">
+  <div class="viz" data-viz="1">
+    <div class="title-block">
+      <p class="kicker">数据新闻 · 结课作品</p>
+      <h1>一张告别账单</h1>
+      <p class="subtitle">当一个人离开，家庭要付出多少</p>
     </div>
   </div>
 
-  <section id="scrolly">
-    <article>
-      <div class="step" data-step="1">
-        <p>2020年冬天，大鹏回东北老家拍姥姥过年。姥姥走了。镜头没停。</p >
+  <div class="viz" data-viz="2">
+    <div class="panel">
+      <p class="kicker">2026 · 全国殡葬价格晒单 · 数据来源：市场监管总局</p>
+      <div class="compare-group">
+        <div class="compare-item">
+          <div class="compare-head">
+            <span class="compare-label">平均治丧费用</span>
+            <span class="compare-delta">−33%</span>
+          </div>
+          <div class="bar-track"><div class="bar-before" style="width:100%"></div></div>
+          <div class="bar-track"><div class="bar-after" style="width:67%"></div></div>
+          <div class="bar-legend"><span>晒单前</span><span>晒单后</span></div>
+        </div>
+        <div class="compare-item">
+          <div class="compare-head">
+            <span class="compare-label">经营性公墓墓位均价</span>
+            <span class="compare-delta">−20%</span>
+          </div>
+          <div class="bar-track"><div class="bar-before" style="width:100%"></div></div>
+          <div class="bar-track"><div class="bar-after" style="width:80%"></div></div>
+          <div class="bar-legend"><span>晒单前</span><span>晒单后</span></div>
+        </div>
       </div>
-      <div class="step" data-step="2">
-        <p>2543家殡仪馆，2026年第一次把价格全部晒在了网上。晒单之后，平均治丧费用下降33%。</p >
-      </div>
-      <div class="step" data-step="3">
-        <p>（计算器固定在上方，滚动到这里时读者可以操作）</p >
-      </div>
-      <div class="step" data-step="4">
-        <p>96%的人没有选生态葬。</p >
-      </div>
-      <div class="step" data-step="5">
-        <p>回到人。</p >
-      </div>
-    </article>
-  </section>
+    </div>
+  </div>
 
-  <script src="https://unpkg.com/scrollama"></script>
-  <script src="script.js"></script>
+  <div class="viz" data-viz="3">
+    <div class="panel">
+      <p class="kicker">各省丧葬补助金 · 上年度城镇居民月人均可支配收入 × 2 · 据各省2025年公报测算</p>
+      <div id="subsidy-grid" class="subsidy-grid"></div>
+      <div class="scale">
+        <span>¥6,400</span>
+        <div class="scale-bar"></div>
+        <span>¥16,140</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz" data-viz="4">
+    <div class="panel panel-wide">
+      <p class="kicker">经营性公墓起售价 · 单位：万元 · 市场参考价，非政府定价</p>
+      <div id="burial-chart" class="burial-chart"></div>
+    </div>
+  </div>
+
+  <div class="viz" data-viz="5">
+    <div id="calculator">
+      <p class="calc-label">选择一座城市，翻开一张告别账单</p>
+      <div class="city-grid" id="city-grid"></div>
+      <div id="receipt" class="receipt">
+        <p class="receipt-placeholder">点击上方城市，查看这个家庭要付出多少。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz" data-viz="6">
+    <div class="panel">
+      <p class="kicker">节地生态安葬 · 全国选择比例 · 数据来源：民政部</p>
+      <div class="dots-wrap"><div id="dots" class="dots"></div></div>
+      <div class="dots-legend">
+        <span class="legend-item"><span class="legend-dot legend-gray"></span>传统安葬 96%</span>
+        <span class="legend-item"><span class="legend-dot legend-red"></span>生态安葬 4%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="scrolly">
+  <article>
+    <div class="step" data-step="1">
+      <p>2020年冬天，大鹏回东北老家拍姥姥过年。姥姥走了。镜头没停。葬礼上，一家人吵的不是怎么告别，是往后谁管三舅。</p>
+      <p class="source-line">素材参考自《吉祥如意》（2021）</p>
+    </div>
+    <div class="step" data-step="2">
+      <p>那场争吵里没有出现一个数字。但数字一直在场。2026年，全国2543家殡仪馆、17676家公墓第一次把价格全部晒在了网上。</p>
+    </div>
+    <div class="step" data-step="3">
+      <p>晒单之外，还有一张几乎没人算过的账：一个人离开后，社保会发一笔丧葬补助金。它的全国统一公式是——上年度城镇居民月人均可支配收入的两倍。但各省之间的差距，比你想象的大。</p>
+    </div>
+    <div class="step" data-step="4">
+      <p>补助金撞上墓地价格，就显得很轻。在北京、上海，一块经营性公墓的起售价，是当地丧葬补助金的五到六倍。</p>
+    </div>
+    <div class="step" data-step="5">
+      <p>把治丧费用、墓地价格、补助金抵扣放在一起，才是这个家庭真正要面对的那张账单。选一座城市，看看它有多重。</p>
+    </div>
+    <div class="step" data-step="6">
+      <p>还有另一条路。节地生态安葬便宜得多——树葬几千元，海葬部分城市免费。但全国只有4%的人选了它。不是不知道更便宜，是有些告别，我们还没学会用更轻的方式完成。</p>
+    </div>
+  </article>
+</section>
+
+<script>
+const provinces = [
+  { name: "上海", value: 16140 }, { name: "北京", value: 16050 },
+  { name: "浙江", value: 14440 }, { name: "江苏", value: 14386 },
+  { name: "广东", value: 14344 }, { name: "天津", value: 12000 },
+  { name: "湖南", value: 12020 }, { name: "湖北", value: 11208 },
+  { name: "福建", value: 11000 }, { name: "山东", value: 10400 },
+  { name: "重庆", value: 9800 },  { name: "四川", value: 9000 },
+  { name: "安徽", value: 8800 },  { name: "河北", value: 8600 },
+  { name: "河南", value: 8400 },  { name: "江西", value: 8400 },
+  { name: "陕西", value: 8000 },  { name: "辽宁", value: 8000 },
+  { name: "内蒙古", value: 8000 },{ name: "广西", value: 7800 },
+  { name: "云南", value: 7600 },  { name: "山西", value: 7600 },
+  { name: "海南", value: 7600 },  { name: "贵州", value: 7400 },
+  { name: "吉林", value: 7200 },  { name: "新疆", value: 7200 },
+  { name: "西藏", value: 7200 },  { name: "黑龙江", value: 7000 },
+  { name: "宁夏", value: 7000 },  { name: "青海", value: 6800 },
+  { name: "甘肃", value: 6400 }
+];
+
+const cities = [
+  { name: "上海", value: 99900 }, { name: "北京", value: 83100 },
+  { name: "深圳", value: 64100 }, { name: "杭州", value: 60000 },
+  { name: "南京", value: 55000 }, { name: "苏州", value: 50000 },
+  { name: "成都", value: 50000 }, { name: "武汉", value: 45000 },
+  { name: "广州", value: 43300 }, { name: "长沙", value: 40000 },
+  { name: "西安", value: 35000 }, { name: "郑州", value: 35000 },
+  { name: "沈阳", value: 30000 }, { name: "昆明", value: 28000 },
+  { name: "兰州", value: 20000 }
+];
+
+const cityData = {
+  shanghai:  { name: "上海", funeral: 40000, burial: 99900, subsidy: 16140, monthlyIncome: 8070 },
+  beijing:   { name: "北京", funeral: 40000, burial: 83100, subsidy: 16050, monthlyIncome: 8025 },
+  shenzhen:  { name: "深圳", funeral: 38000, burial: 64100, subsidy: 12000, monthlyIncome: 7079 },
+  guangzhou: { name: "广州", funeral: 35000, burial: 43300, subsidy: 14344, monthlyIncome: 7172 },
+  hangzhou:  { name: "杭州", funeral: 35000, burial: 60000, subsidy: 14440, monthlyIncome: 7220 },
+  nanjing:   { name: "南京", funeral: 33000, burial: 55000, subsidy: 14386, monthlyIncome: 7193 },
+  suzhou:    { name: "苏州", funeral: 33000, burial: 50000, subsidy: 14386, monthlyIncome: 7510 },
+  chengdu:   { name: "成都", funeral: 30000, burial: 50000, subsidy: 9000,  monthlyIncome: 4500 },
+  wuhan:     { name: "武汉", funeral: 28000, burial: 45000, subsidy: 11208, monthlyIncome: 5604 },
+  changsha:  { name: "长沙", funeral: 28000, burial: 40000, subsidy: 12020, monthlyIncome: 6010 },
+  xian:      { name: "西安", funeral: 26000, burial: 35000, subsidy: 8000,  monthlyIncome: 4000 },
+  zhengzhou: { name: "郑州", funeral: 26000, burial: 35000, subsidy: 8400,  monthlyIncome: 4200 },
+  shenyang:  { name: "沈阳", funeral: 25000, burial: 30000, subsidy: 8000,  monthlyIncome: 4000 },
+  kunming:   { name: "昆明", funeral: 24000, burial: 28000, subsidy: 7600,  monthlyIncome: 3800 },
+  lanzhou:   { name: "兰州", funeral: 22000, burial: 20000, subsidy: 6400,  monthlyIncome: 3200 }
+};
+
+const minV = 6400, maxV = 16140;
+function lerpColor(t) {
+  const c1 = [237, 232, 221], c2 = [139, 58, 58];
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+  return `rgb(${r},${g},${b})`;
+}
+const subsidyGrid = document.getElementById("subsidy-grid");
+if (subsidyGrid) {
+  provinces.forEach((p) => {
+    const t = (p.value - minV) / (maxV - minV);
+    const cell = document.createElement("div");
+    cell.className = "subsidy-cell";
+    cell.style.background = lerpColor(t);
+    cell.style.color = t > 0.55 ? "#f4f1ea" : "#1c1c1c";
+    cell.innerHTML = `<span class="prov">${p.name}</span><span class="amt">${(p.value / 1000).toFixed(1)}k</span>`;
+    cell.title = `${p.name}：约 ¥${p.value.toLocaleString("zh-CN")}`;
+    subsidyGrid.appendChild(cell);
+  });
+}
+
+const burialChart = document.getElementById("burial-chart");
+if (burialChart) {
+  const maxBurial = Math.max(...cities.map((c) => c.value));
+  cities.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "burial-row";
+    row.innerHTML = `
+      <span class="b-city">${c.name}</span>
+      <div class="b-track"><div class="b-fill" style="width:${(c.value / maxBurial * 100).toFixed(1)}%"></div></div>
+      <span class="b-value">¥${(c.value / 10000).toFixed(1)}万</span>
+    `;
+    burialChart.appendChild(row);
+  });
+}
+
+const cityGrid = document.getElementById("city-grid");
+const receipt = document.getElementById("receipt");
+if (cityGrid) {
+  Object.keys(cityData).forEach((key) => {
+    const btn = document.createElement("button");
+    btn.className = "city-tab";
+    btn.dataset.city = key;
+    btn.textContent = cityData[key].name;
+    cityGrid.appendChild(btn);
+  });
+}
+const tabs = document.querySelectorAll(".city-tab");
+const fmt = (n) => "¥ " + n.toLocaleString("zh-CN");
+
+function renderReceipt(key) {
+  const d = cityData[key];
+  const total = d.funeral + d.burial;
+  const net = total - d.subsidy;
+  const months = (net / d.monthlyIncome).toFixed(1);
+  receipt.innerHTML = `
+    <div class="receipt-line" style="animation-delay:0s"><span class="label">治丧费用（参考）</span><span class="amount">${fmt(d.funeral)}</span></div>
+    <div class="receipt-line" style="animation-delay:0.12s"><span class="label">墓地（经营性公墓参考价）</span><span class="amount">${fmt(d.burial)}</span></div>
+    <div class="receipt-line subtotal" style="animation-delay:0.24s"><span class="label">合计</span><span class="amount">${fmt(total)}</span></div>
+    <div class="receipt-line deduction" style="animation-delay:0.38s"><span class="label">丧葬补助金（社保，估算）</span><span class="amount">− ${fmt(d.subsidy)}</span></div>
+    <div class="receipt-line final" style="animation-delay:0.52s"><span class="label">这个家庭净支出</span><span class="amount">${fmt(net)}</span></div>
+    <div class="receipt-months" style="animation-delay:0.8s">
+      <span class="prefix">约等于</span>
+      <span class="big">${months}</span>
+      <span class="unit">个月</span>
+      <span class="suffix">的家庭可支配收入<br>从今天起，不吃不喝 ${months} 个月。</span>
+    </div>
+  `;
+}
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    tabs.forEach((t) => t.classList.remove("active"));
+    tab.classList.add("active");
+    renderReceipt(tab.dataset.city);
+  });
+});
+
+const dotsWrap = document.getElementById("dots");
+if (dotsWrap) {
+  const ecoIndices = [13, 37, 62, 88];
+  for (let i = 0; i < 100; i++) {
+    const dot = document.createElement("div");
+    dot.className = "dot";
+    if (ecoIndices.includes(i)) dot.classList.add("eco");
+    dotsWrap.appendChild(dot);
+  }
+}
+
+// ====== 滚动切换逻辑 ======
+const steps = document.querySelectorAll(".step");
+
+// 初始隐藏所有
+document.querySelectorAll(".viz").forEach((v) => {
+  v.classList.remove("active");
+});
+
+// 调整了 threshold 和 rootMargin，滑动体验更顺滑
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      const step = entry.target.dataset.step;
+      
+      // 文字高亮
+      steps.forEach((s) => s.classList.remove("is-visible"));
+      entry.target.classList.add("is-visible");
+      
+      // 图表切换
+      document.querySelectorAll(".viz").forEach((v) => {
+        v.classList.remove("active");
+      });
+      const target = document.querySelector(`.viz[data-viz="${step}"]`);
+      if (target) target.classList.add("active");
+    }
+  });
+}, { threshold: 0.2, rootMargin: "0px 0px -30% 0px" }); // 让元素进入屏幕下半部分时触发
+
+steps.forEach((step) => observer.observe(step));
+
+// 默认激活第一屏
+const firstViz = document.querySelector('.viz[data-viz="1"]');
+const firstStep = document.querySelector('.step[data-step="1"]');
+if (firstViz) firstViz.classList.add("active");
+if (firstStep) firstStep.classList.add("is-visible");
+</script>
 </body>
 </html>
