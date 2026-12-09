@@ -545,6 +545,9 @@ function hideTooltip(){
   tooltip.style.opacity="0";
 }
 
+// 页面滚动立刻关闭tooltip（passive:true，优化滚动性能）
+window.addEventListener('scroll', hideTooltip, { passive:true });
+
 const subsidyGrid = document.getElementById("subsidy-grid");
 if (subsidyGrid) {
   provinces.forEach((p) => {
@@ -558,7 +561,6 @@ if (subsidyGrid) {
     cell.dataset.val=p.value;
     subsidyGrid.appendChild(cell);
   });
-  // 事件委托，稳定！
   subsidyGrid.addEventListener("click", (e)=>{
     const cell = e.target.closest(".subsidy-cell");
     if(cell){
@@ -679,6 +681,9 @@ const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
       const step = entry.target.dataset.step;
+      // ✅ 切换step视图时强制关闭tooltip
+      hideTooltip();
+
       steps.forEach((s) => s.classList.remove("is-visible"));
       entry.target.classList.add("is-visible");
       document.querySelectorAll(".viz").forEach((v) => {
