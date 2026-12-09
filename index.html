@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>一张告别账单</title>
+<title>一张告别账单｜当一个人离开，家庭要付出多少</title>
+<meta name="description" content="数据新闻作品：2026全国殡葬价格晒单，计算普通人身后事带给家庭的真实经济账单，对比丧葬补助金与墓地价格差距。">
+<meta property="og:title" content="一张告别账单｜当一个人离开，家庭要付出多少">
+<meta property="og:description" content="数据新闻 · 结课作品｜算一笔离别背后现实的家庭经济账">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
 :root {
   --paper: #f4f1ea;
   --ink: #1c1c1c;
@@ -19,14 +21,12 @@
   --accent: #8b3a3a;
   --green: #3a7a4a;
 }
-
 body {
   font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
   background: var(--paper);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
-
 /* ====== 左侧：固定的图表区域 ====== */
 #vis-container {
   position: fixed;
@@ -41,23 +41,20 @@ body {
   background: radial-gradient(circle at center, #fbf9f4 0%, var(--paper) 100%);
   border-right: 1px dashed var(--line);
 }
-
 .viz {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
   padding: 2rem;
-  opacity: 0; 
+  opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s ease;
   pointer-events: none;
 }
-
-.viz.active { 
-  opacity: 1; 
-  visibility: visible; 
-  pointer-events: auto; 
+.viz.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
-
 /* ====== 右侧：滚动的文字区域 ====== */
 #scrolly {
   position: relative;
@@ -66,7 +63,6 @@ body {
   z-index: 2;
   padding-bottom: 20vh;
 }
-
 .step {
   min-height: 100vh;
   display: flex;
@@ -76,11 +72,9 @@ body {
   opacity: 0.1;
   transition: opacity 0.5s ease;
 }
-
-.step.is-visible { 
-  opacity: 1; 
+.step.is-visible {
+  opacity: 1;
 }
-
 .step p {
   max-width: 460px;
   background: #fbf9f4;
@@ -91,18 +85,16 @@ body {
   line-height: 2;
   letter-spacing: 0.02em;
 }
-
-.source-line { 
-  font-size: 0.85rem !important; 
-  color: var(--muted); 
-  margin-top: 1.5rem !important; 
-  letter-spacing: 0.08em; 
+.source-line {
+  font-size: 0.85rem !important;
+  color: var(--muted);
+  margin-top: 1.5rem !important;
+  letter-spacing: 0.08em;
   border-left: none !important;
   padding: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
 }
-
 /* ====== 内部组件样式 ====== */
 .panel {
   width: min(560px, 90%);
@@ -113,23 +105,19 @@ body {
   max-height: 85vh;
   overflow-y: auto;
 }
-
 .panel-wide { width: min(660px, 95%); }
-
-.kicker { 
-  font-family: "Noto Sans Mono", monospace; 
-  font-size: 0.74rem; 
-  letter-spacing: 0.14em; 
-  color: var(--faint); 
-  margin-bottom: 1.6rem; 
-  line-height: 1.6; 
+.kicker {
+  font-family: "Noto Sans Mono", monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+  margin-bottom: 1.6rem;
+  line-height: 1.6;
 }
-
 .title-block { text-align: center; background: transparent; border: none; box-shadow: none; }
 .title-block h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 900; letter-spacing: 0.04em; line-height: 1.2; margin: 0.6rem 0; color: var(--ink); }
 .title-block .subtitle { font-size: 1.05rem; color: var(--muted); letter-spacing: 0.12em; }
 .title-block .kicker { margin-bottom: 0.8rem; }
-
 /* 对比图 */
 .compare-group { display: flex; flex-direction: column; gap: 2.2rem; }
 .compare-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem; }
@@ -140,16 +128,29 @@ body {
 .bar-before { background: #c8c2b6; }
 .bar-after { background: var(--accent); }
 .bar-legend { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint); font-family: "Noto Sans Mono", monospace; margin-top: 0.4rem; }
-
 /* 热力网格 */
 .subsidy-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 1.2rem; }
-.subsidy-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Sans Mono", monospace; transition: transform 0.2s ease; position: relative; border-radius: 2px;}
+.subsidy-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Noto Sans Mono", monospace; transition: transform 0.2s ease; position: relative; border-radius: 2px; cursor:pointer;}
 .subsidy-cell:hover { transform: scale(1.08); z-index: 2; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
 .subsidy-cell .prov { font-size: 0.65rem; font-family: "Noto Serif SC", serif; opacity: 0.9; line-height: 1.1; }
 .subsidy-cell .amt { font-size: 0.6rem; margin-top: 2px; font-weight: 700; }
 .scale { display: flex; align-items: center; gap: 0.8rem; font-family: "Noto Sans Mono", monospace; font-size: 0.75rem; color: var(--muted); }
 .scale-bar { flex: 1; height: 6px; background: linear-gradient(to right, #ede8dd, #8b3a3a); border-radius: 3px; }
-
+/* 格子弹窗tooltip */
+#grid-tooltip{
+  position:fixed;
+  background:#fff;
+  border:1px solid var(--line);
+  padding:0.8rem 1rem;
+  box-shadow:0 6px 18px rgba(0,0,0,0.12);
+  border-radius:4px;
+  z-index:999;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 0.2s ease;
+  font-family:"Noto Serif SC",serif;
+  font-size:0.9rem;
+}
 /* 条形图 */
 .burial-chart { display: flex; flex-direction: column; gap: 8px; }
 .burial-row { display: grid; grid-template-columns: 3.5rem 1fr 3.5rem; align-items: center; gap: 0.8rem; font-size: 0.85rem; }
@@ -157,12 +158,22 @@ body {
 .burial-row .b-track { height: 18px; background: #ede8dd; position: relative; border-radius: 2px; overflow: hidden; }
 .burial-row .b-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(to right, #b85c5c, #8b3a3a); transition: width 0.8s ease; }
 .burial-row .b-value { font-family: "Noto Sans Mono", monospace; font-size: 0.8rem; text-align: left; font-weight: 700; color: var(--accent); }
-
 /* 计算器 */
 #calculator { width: min(560px, 95%); background: #fff; border: 1px solid var(--line); padding: 2rem 2.2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.04); max-height: 85vh; overflow-y: auto; border-radius: 4px;}
 .calc-label { font-family: "Noto Sans Mono", monospace; font-size: 0.78rem; letter-spacing: 0.16em; color: var(--faint); margin-bottom: 1.2rem; text-align: center; }
 .city-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 1.4rem; }
-.city-tab { padding: 0.6rem 0.2rem; font-family: "Noto Serif SC", serif; font-size: 0.78rem; color: var(--muted); background: #faf9f6; border: 1px solid var(--line); cursor: pointer; transition: all 0.2s ease; border-radius: 2px;}
+.city-tab {
+  min-height: 44px;
+  padding: 0.7rem 0.2rem;
+  font-family: "Noto Serif SC", serif;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: #faf9f6;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 2px;
+}
 .city-tab:hover { border-color: var(--accent); color: var(--accent); }
 .city-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .receipt { border-top: 1px dashed var(--line); padding-top: 1.2rem; min-height: 220px; font-family: "Noto Sans Mono", monospace; }
@@ -181,7 +192,28 @@ body {
 .receipt-months .unit { font-size: 1rem; margin-left: 0.2rem; }
 .receipt-months .suffix { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.7; }
 @keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
-
+/* CSV下载按钮 */
+.download-wrap{
+  margin-top:1.4rem;
+  display:flex;
+  gap:0.6rem;
+  justify-content:center;
+}
+.download-btn{
+  border:1px solid var(--line);
+  background:#faf9f6;
+  color:var(--muted);
+  font-family:"Noto Serif SC",serif;
+  font-size:0.76rem;
+  padding:0.4rem 0.8rem;
+  border-radius:2px;
+  cursor:pointer;
+  transition:0.2s;
+}
+.download-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
 /* 点阵图 */
 .dots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 6px; margin-bottom: 1.2rem; }
 .dot { aspect-ratio: 1; border-radius: 50%; background: #d6d0c4; transition: background 0.4s ease; }
@@ -191,6 +223,78 @@ body {
 .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 .legend-gray { background: #d6d0c4; }
 .legend-red { background: var(--accent); }
+.eco-help-btn{
+  display:block;
+  margin:0.6rem auto 0;
+  border:none;
+  background:none;
+  color:var(--accent);
+  font-size:0.76rem;
+  cursor:pointer;
+  text-decoration:underline;
+}
+/*生态安葬弹窗*/
+#eco-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.25s ease;
+}
+#eco-modal.open{
+  opacity:1;
+  pointer-events:auto;
+}
+.eco-modal-inner{
+  background:#fff;
+  max-width:480px;
+  width:100%;
+  padding:1.8rem;
+  border-radius:4px;
+  border:1px solid var(--line);
+}
+.eco-modal-inner h4{
+  margin-bottom:0.8rem;
+  color:var(--ink);
+}
+.eco-modal-inner p{
+  font-size:0.9rem;
+  line-height:1.7;
+  color:var(--muted);
+  margin-bottom:0.6rem;
+}
+.eco-close{
+  margin-top:1rem;
+  width:100%;
+  padding:0.5rem;
+  border:1px solid var(--line);
+  background:#faf9f6;
+  cursor:pointer;
+}
+
+/* 底部数据源脚注 */
+.footnote-wrap{
+  padding: 3rem 4vw 4rem 3vw;
+  max-width:460px;
+}
+.footnote{
+  font-size:0.82rem;
+  line-height:1.8;
+  color:var(--muted);
+  border-left:3px solid var(--faint);
+  padding-left:1rem;
+}
+.footnote h4{
+  font-size:0.9rem;
+  color:var(--ink);
+  margin-bottom:0.6rem;
+}
 
 /* ====== 移动端适配（上下排版） ====== */
 @media (max-width: 900px) {
@@ -224,10 +328,25 @@ body {
   .dots { grid-template-columns: repeat(10, 1fr); gap: 5px; }
   .receipt-months .big { font-size: 2.2rem; }
   .burial-row { grid-template-columns: 2.8rem 1fr 3rem; }
+  .footnote-wrap{
+    padding:2rem 1rem;
+    max-width:95%;
+  }
 }
 </style>
 </head>
 <body>
+<div id="grid-tooltip"></div>
+<div id="eco-modal">
+  <div class="eco-modal-inner">
+    <h4>关于节地生态安葬</h4>
+    <p>节地生态安葬包含树葬、花葬、草坪葬、海葬等形式，不使用硬质墓穴，最大限度节约土地。</p>
+    <p>• 树葬、花葬一般几千元；多地海葬提供免费服务，并发放生态安葬补贴。</p>
+    <p>• 全国选择比例仅4%，不完全是价格因素，传统入土为安观念、家族祭祀习惯是主要阻碍。</p>
+    <p>• 各地民政部门会推出生态安葬惠民政策，可以向当地殡葬管理机构咨询。</p>
+    <button class="eco-close">关闭</button>
+  </div>
+</div>
 
 <div id="vis-container">
   <div class="viz" data-viz="1">
@@ -237,7 +356,6 @@ body {
       <p class="subtitle">当一个人离开，家庭要付出多少</p>
     </div>
   </div>
-
   <div class="viz" data-viz="2">
     <div class="panel">
       <p class="kicker">2026 · 全国殡葬价格晒单 · 数据来源：市场监管总局</p>
@@ -263,10 +381,9 @@ body {
       </div>
     </div>
   </div>
-
   <div class="viz" data-viz="3">
     <div class="panel">
-      <p class="kicker">各省丧葬补助金 · 上年度城镇居民月人均可支配收入 × 2 · 据各省2025年公报测算</p>
+      <p class="kicker">各省丧葬补助金 · 上年度城镇居民月人均可支配收入 × 2 · 据各省2025年公报测算<br><small>点击格子查看详情，补助金为社保发放，实际以当地核算为准</small></p>
       <div id="subsidy-grid" class="subsidy-grid"></div>
       <div class="scale">
         <span>¥6,400</span>
@@ -275,14 +392,12 @@ body {
       </div>
     </div>
   </div>
-
   <div class="viz" data-viz="4">
     <div class="panel panel-wide">
-      <p class="kicker">经营性公墓起售价 · 单位：万元 · 市场参考价，非政府定价</p>
+      <p class="kicker">经营性公墓起售价 · 单位：万元 · 市场参考价，非政府定价<br><small>国内还有公益性公墓、生态安葬，并非必须购买经营性公墓</small></p>
       <div id="burial-chart" class="burial-chart"></div>
     </div>
   </div>
-
   <div class="viz" data-viz="5">
     <div id="calculator">
       <p class="calc-label">选择一座城市，翻开一张告别账单</p>
@@ -290,9 +405,12 @@ body {
       <div id="receipt" class="receipt">
         <p class="receipt-placeholder">点击上方城市，查看这个家庭要付出多少。</p>
       </div>
+      <div class="download-wrap">
+        <button class="download-btn" id="dl-provinces">下载省份补助金CSV</button>
+        <button class="download-btn" id="dl-cities">下载城市墓地CSV</button>
+      </div>
     </div>
   </div>
-
   <div class="viz" data-viz="6">
     <div class="panel">
       <p class="kicker">节地生态安葬 · 全国选择比例 · 数据来源：民政部</p>
@@ -301,10 +419,10 @@ body {
         <span class="legend-item"><span class="legend-dot legend-gray"></span>传统安葬 96%</span>
         <span class="legend-item"><span class="legend-dot legend-red"></span>生态安葬 4%</span>
       </div>
+      <button class="eco-help-btn" id="eco-help">了解生态安葬说明</button>
     </div>
   </div>
 </div>
-
 <section id="scrolly">
   <article>
     <div class="step" data-step="1">
@@ -326,9 +444,18 @@ body {
     <div class="step" data-step="6">
       <p>还有另一条路。节地生态安葬便宜得多——树葬几千元，海葬部分城市免费。但全国只有4%的人选了它。不是不知道更便宜，是有些告别，我们还没学会用更轻的方式完成。</p>
     </div>
+    <div class="footnote-wrap">
+      <div class="footnote">
+        <h4>数据说明 & 来源</h4>
+        <p>1. 殡葬晒单前后费用变化：市场监管总局公开殡葬价格监测结果；</p>
+        <p>2. 各省丧葬补助金：依据国家统一公式「上年度城镇居民月人均可支配收入 ×2」，基于各省2025统计公报测算，为估算值，实际发放以社保部门核算为准；</p>
+        <p>3. 经营性公墓起售价：市场调研参考价，非政府定价。国内同时存在公益性公墓、节地生态安葬等低价/免费安葬渠道，并非所有人都需要购买经营性公墓；</p>
+        <p>4. 生态安葬占比：民政部公开全国统计数据；</p>
+        <p>5. 账单计算器内治丧费用为综合市场参考估值，仅用于新闻演示，不等于真实家庭开销。</p>
+      </div>
+    </div>
   </article>
 </section>
-
 <script>
 const provinces = [
   { name: "上海", value: 16140 }, { name: "北京", value: 16050 },
@@ -348,7 +475,6 @@ const provinces = [
   { name: "宁夏", value: 7000 },  { name: "青海", value: 6800 },
   { name: "甘肃", value: 6400 }
 ];
-
 const cities = [
   { name: "上海", value: 99900 }, { name: "北京", value: 83100 },
   { name: "深圳", value: 64100 }, { name: "杭州", value: 60000 },
@@ -359,7 +485,6 @@ const cities = [
   { name: "沈阳", value: 30000 }, { name: "昆明", value: 28000 },
   { name: "兰州", value: 20000 }
 ];
-
 const cityData = {
   shanghai:  { name: "上海", funeral: 40000, burial: 99900, subsidy: 16140, monthlyIncome: 8070 },
   beijing:   { name: "北京", funeral: 40000, burial: 83100, subsidy: 16050, monthlyIncome: 8025 },
@@ -377,7 +502,6 @@ const cityData = {
   kunming:   { name: "昆明", funeral: 24000, burial: 28000, subsidy: 7600,  monthlyIncome: 3800 },
   lanzhou:   { name: "兰州", funeral: 22000, burial: 20000, subsidy: 6400,  monthlyIncome: 3200 }
 };
-
 const minV = 6400, maxV = 16140;
 function lerpColor(t) {
   const c1 = [237, 232, 221], c2 = [139, 58, 58];
@@ -386,6 +510,19 @@ function lerpColor(t) {
   const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
   return `rgb(${r},${g},${b})`;
 }
+
+// tooltip
+const tooltip = document.getElementById("grid-tooltip");
+function showTooltip(x,y,html){
+  tooltip.innerHTML=html;
+  tooltip.style.left=(x+12)+"px";
+  tooltip.style.top=(y+12)+"px";
+  tooltip.style.opacity="1";
+}
+function hideTooltip(){
+  tooltip.style.opacity="0";
+}
+
 const subsidyGrid = document.getElementById("subsidy-grid");
 if (subsidyGrid) {
   provinces.forEach((p) => {
@@ -395,10 +532,18 @@ if (subsidyGrid) {
     cell.style.background = lerpColor(t);
     cell.style.color = t > 0.55 ? "#f4f1ea" : "#1c1c1c";
     cell.innerHTML = `<span class="prov">${p.name}</span><span class="amt">${(p.value / 1000).toFixed(1)}k</span>`;
+    cell.dataset.prov=p.name;
+    cell.dataset.val=p.value;
     cell.title = `${p.name}：约 ¥${p.value.toLocaleString("zh-CN")}`;
+    cell.addEventListener("click",(e)=>{
+      showTooltip(e.pageX,e.pageY,`<div><strong>${p.name}</strong><br>丧葬补助金：¥${p.value.toLocaleString("zh-CN")}</div>`);
+    });
     subsidyGrid.appendChild(cell);
   });
 }
+document.body.addEventListener("click",(e)=>{
+  if(!e.target.classList.contains("subsidy-cell")) hideTooltip();
+});
 
 const burialChart = document.getElementById("burial-chart");
 if (burialChart) {
@@ -414,9 +559,9 @@ if (burialChart) {
     burialChart.appendChild(row);
   });
 }
-
 const cityGrid = document.getElementById("city-grid");
 const receipt = document.getElementById("receipt");
+let tabs = [];
 if (cityGrid) {
   Object.keys(cityData).forEach((key) => {
     const btn = document.createElement("button");
@@ -425,10 +570,9 @@ if (cityGrid) {
     btn.textContent = cityData[key].name;
     cityGrid.appendChild(btn);
   });
+  tabs = document.querySelectorAll(".city-tab");
 }
-const tabs = document.querySelectorAll(".city-tab");
 const fmt = (n) => "¥ " + n.toLocaleString("zh-CN");
-
 function renderReceipt(key) {
   const d = cityData[key];
   const total = d.funeral + d.burial;
@@ -455,6 +599,14 @@ tabs.forEach((tab) => {
     renderReceipt(tab.dataset.city);
   });
 });
+// 页面加载默认选中上海
+window.addEventListener("load",()=>{
+  const shTab = document.querySelector('.city-tab[data-city="shanghai"]');
+  if(shTab){
+    shTab.classList.add("active");
+    renderReceipt("shanghai");
+  }
+})
 
 const dotsWrap = document.getElementById("dots");
 if (dotsWrap) {
@@ -466,25 +618,51 @@ if (dotsWrap) {
     dotsWrap.appendChild(dot);
   }
 }
+//生态安葬弹窗
+const ecoModal=document.getElementById("eco-modal");
+document.getElementById("eco-help").addEventListener("click",()=>ecoModal.classList.add("open"));
+document.querySelector(".eco-close").addEventListener("click",()=>ecoModal.classList.remove("open"));
+ecoModal.addEventListener("click",(e)=>{
+  if(e.target===ecoModal) ecoModal.classList.remove("open");
+});
+
+//CSV下载
+function downloadCSV(csvText,filename){
+  const blob=new Blob([csvText],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+document.getElementById("dl-provinces").addEventListener("click",()=>{
+  let csv="省份,丧葬补助金(元)\n";
+  provinces.forEach(p=>csv+=`${p.name},${p.value}\n`);
+  downloadCSV(csv,"各省丧葬补助金.csv");
+});
+document.getElementById("dl-cities").addEventListener("click",()=>{
+  let csv="城市,经营性公墓起售价(元)\n";
+  cities.forEach(c=>csv+=`${c.name},${c.value}\n`);
+  downloadCSV(csv,"城市公墓参考价格.csv");
+});
 
 // ====== 滚动切换逻辑 ======
 const steps = document.querySelectorAll(".step");
-
 // 初始隐藏所有
 document.querySelectorAll(".viz").forEach((v) => {
   v.classList.remove("active");
 });
-
 // 调整了 threshold 和 rootMargin，滑动体验更顺滑
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (entry.isIntersecting) {
       const step = entry.target.dataset.step;
-      
+
       // 文字高亮
       steps.forEach((s) => s.classList.remove("is-visible"));
       entry.target.classList.add("is-visible");
-      
+
       // 图表切换
       document.querySelectorAll(".viz").forEach((v) => {
         v.classList.remove("active");
@@ -493,10 +671,8 @@ const observer = new IntersectionObserver((entries) => {
       if (target) target.classList.add("active");
     }
   });
-}, { threshold: 0.2, rootMargin: "0px 0px -30% 0px" }); // 让元素进入屏幕下半部分时触发
-
+}, { threshold: 0.25, rootMargin: "0px 0px -35% 0px" });
 steps.forEach((step) => observer.observe(step));
-
 // 默认激活第一屏
 const firstViz = document.querySelector('.viz[data-viz="1"]');
 const firstStep = document.querySelector('.step[data-step="1"]');
